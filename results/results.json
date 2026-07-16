@@ -1,0 +1,218 @@
+{
+  "meta-llama/Llama-2-13b-hf": {
+    "baseline": {
+      "c4-new": 6.727,
+      "wikitext2": 4.88
+    },
+    "had_clean": {
+      "c4-new": 6.809,
+      "wikitext2": 4.971
+    },
+    "had_faulty@1e-2": {
+      "c4-new": 23.424,
+      "wikitext2": 17.995
+    },
+    "had_faulty@2e-3": {
+      "c4-new": 7.389,
+      "wikitext2": 5.388
+    },
+    "had_rescale_clean": {
+      "c4-new": 6.78,
+      "wikitext2": 4.954
+    },
+    "had_rescale_faulty@1e-2": {
+      "c4-new": 8.447,
+      "wikitext2": 6.122
+    },
+    "had_rescale_faulty@2e-3": {
+      "c4-new": 7.019,
+      "wikitext2": 5.127
+    },
+    "rtn_clean": {
+      "c4-new": 6.728,
+      "wikitext2": 4.883
+    },
+    "rtn_faulty@1e-2": {
+      "c4-new": 12212.209,
+      "wikitext2": 11851.842
+    },
+    "rtn_faulty@2e-3": {
+      "c4-new": 8.489,
+      "wikitext2": 6.132
+    },
+    "rtn_rescale_clean": {
+      "c4-new": 6.732,
+      "wikitext2": 4.884
+    },
+    "rtn_rescale_faulty@1e-2": {
+      "c4-new": 7326.715,
+      "wikitext2": 8511.126
+    },
+    "rtn_rescale_faulty@2e-3": {
+      "c4-new": 15.791,
+      "wikitext2": 12.118
+    }
+  },
+  "meta-llama/Llama-2-7b-hf": {
+    "baseline": {
+      "c4-new": 7.263,
+      "wikitext2": 5.468
+    },
+    "had_clean": {
+      "c4-new": 7.405,
+      "wikitext2": 5.583
+    },
+    "had_faulty@1e-2": {
+      "c4-new": 102.33,
+      "wikitext2": 100.56
+    },
+    "had_faulty@2e-3": {
+      "c4-new": 8.516,
+      "wikitext2": 6.303
+    },
+    "had_rescale_clean": {
+      "c4-new": 7.336,
+      "wikitext2": 5.542
+    },
+    "had_rescale_faulty@1e-2": {
+      "c4-new": 10.078,
+      "wikitext2": 7.499
+    },
+    "had_rescale_faulty@2e-3": {
+      "c4-new": 7.713,
+      "wikitext2": 5.812
+    },
+    "rtn_clean": {
+      "c4-new": 7.266,
+      "wikitext2": 5.472
+    },
+    "rtn_faulty@1e-2": {
+      "c4-new": 20820.494,
+      "wikitext2": 16802.555
+    },
+    "rtn_faulty@2e-3": {
+      "c4-new": 10.378,
+      "wikitext2": 7.489
+    },
+    "rtn_rescale_clean": {
+      "c4-new": 7.267,
+      "wikitext2": 5.47
+    },
+    "rtn_rescale_faulty@1e-2": {
+      "c4-new": 71927.805,
+      "wikitext2": 172206.219
+    },
+    "rtn_rescale_faulty@2e-3": {
+      "c4-new": 64.338,
+      "wikitext2": 54.906
+    }
+  },
+  "meta-llama/Llama-3.2-1B": {
+    "baseline": {
+      "c4-new": 14.029,
+      "wikitext2": 9.754
+    },
+    "had_clean": {
+      "c4-new": 15.174,
+      "wikitext2": 10.395
+    },
+    "had_faulty@1e-2": {
+      "c4-new": 1400.367,
+      "wikitext2": 1370.074
+    },
+    "had_faulty@2e-3": {
+      "c4-new": 25.414,
+      "wikitext2": 16.687
+    },
+    "had_rescale_clean": {
+      "c4-new": 14.629,
+      "wikitext2": 10.092
+    },
+    "had_rescale_faulty@1e-2": {
+      "c4-new": 91.338,
+      "wikitext2": 62.078
+    },
+    "had_rescale_faulty@2e-3": {
+      "c4-new": 18.272,
+      "wikitext2": 12.292
+    },
+    "rtn_clean": {
+      "c4-new": 14.05,
+      "wikitext2": 9.775
+    },
+    "rtn_faulty@1e-2": {
+      "c4-new": 368439.875,
+      "wikitext2": 490725.188
+    },
+    "rtn_faulty@2e-3": {
+      "c4-new": 237.076,
+      "wikitext2": 166.752
+    },
+    "rtn_rescale_clean": {
+      "c4-new": 14.051,
+      "wikitext2": 9.772
+    },
+    "rtn_rescale_faulty@1e-2": {
+      "c4-new": 440155.562,
+      "wikitext2": 387676.906
+    },
+    "rtn_rescale_faulty@2e-3": {
+      "c4-new": 587.58,
+      "wikitext2": 634.511
+    }
+  },
+  "meta-llama/Llama-3.2-3B": {
+    "baseline": {
+      "c4-new": 11.345,
+      "wikitext2": 7.814
+    },
+    "had_clean": {
+      "c4-new": 11.813,
+      "wikitext2": 8.067
+    },
+    "had_faulty@1e-2": {
+      "c4-new": 415.752,
+      "wikitext2": 319.43
+    },
+    "had_faulty@2e-3": {
+      "c4-new": 15.823,
+      "wikitext2": 10.41
+    },
+    "had_rescale_clean": {
+      "c4-new": 11.577,
+      "wikitext2": 7.941
+    },
+    "had_rescale_faulty@1e-2": {
+      "c4-new": 26.133,
+      "wikitext2": 18.174
+    },
+    "had_rescale_faulty@2e-3": {
+      "c4-new": 13.238,
+      "wikitext2": 8.797
+    },
+    "rtn_clean": {
+      "c4-new": 11.36,
+      "wikitext2": 7.821
+    },
+    "rtn_faulty@1e-2": {
+      "c4-new": 28354.975,
+      "wikitext2": 43433.758
+    },
+    "rtn_faulty@2e-3": {
+      "c4-new": 22.698,
+      "wikitext2": 16.023
+    },
+    "rtn_rescale_clean": {
+      "c4-new": 11.362,
+      "wikitext2": 7.827
+    },
+    "rtn_rescale_faulty@1e-2": {
+      "c4-new": 163702.641,
+      "wikitext2": 146195.938
+    },
+    "rtn_rescale_faulty@2e-3": {
+      "c4-new": 103.413,
+      "wikitext2": 76.873
+    }
+  }
+}

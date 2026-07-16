@@ -1,21 +1,34 @@
 # Fault Robustness of Rotation-Based Quantization
 
-**Question:** once an LLM's quantized weights sit in physical memory, that memory is a
-noisy channel — bits flip (retention faults, soft errors). Which weight-storage
-transforms protect model quality against this, and by how much?
+A fault-injection pipeline for studying how rotation-based post-training quantization
+behaves when the quantized weights of an LLM are stored in unreliable memory. A
+pre-trained model is quantized with QuIP-style incoherence processing — a
+Hessian-diagonal rescale followed by a random Hadamard rotation — after which a memory
+fault model injects bit errors into the stored parameters (persistent stuck bits at a
+target bit-error rate, plus transient soft errors), and the damaged model is evaluated
+by perplexity against its fault-free and unrotated counterparts.
 
-**Claim tested here:** incoherence processing — the random-Hadamard rotation introduced
-by [QuIP](https://arxiv.org/abs/2307.13304) as a *quantization* aid — doubles as a
-**zero-redundancy channel code** for weight storage. A bit flip in the rotated domain is
-a sparse, large error; the inverse rotation spreads it across all `m·n` weights of the
-layer at magnitude `δ/√(m·n)` each. A few catastrophic weight errors become diffuse,
-near-Gaussian noise — at zero extra stored bits. We also test whether QuIP's
-Hessian-diagonal rescale adds complementary *noise shaping* on top.
+The experiment isolates the storage transform as the only variable. The quantizer is a
+plain 8-bit round-to-nearest, lossless in the clean arms, so any perplexity gap between
+arms is attributable to how the weights were stored rather than to quantization error.
+Both branches store exactly one byte per weight, and a single seed drives the fault
+channel, so the identical fault realization strikes every scheme.
 
-We do not reinvent the quantization wheel: the quantizer is deliberately naive 8-bit
-(clean 8-bit is ~lossless, so every perplexity point above baseline is attributable to
-the fault channel, nothing else). The contribution is the **fault-model hook** and the
-controlled comparison built around it.
+The mechanism under study: a bit flip corrupts one stored code — a sparse, large error.
+When the weights are stored in a rotated basis, the inverse rotation spreads that error
+over all `m·n` weights of the layer at magnitude `δ/√(m·n)` each, turning isolated
+catastrophic weight corruption into a low, near-Gaussian noise floor, with no redundant
+bits stored:
+
+![single flip: raw vs rotated storage](results/plots/single_flip_spread.png)
+
+The figure shows the measured effect of flipping the MSB of a single stored code in a
+256×256 layer: raw int8 storage concentrates the full error on one weight; rotated
+storage spreads the same flip flat across all 65,536 weights, reducing the peak
+per-weight damage by a factor of √(m·n) = 256. Whether this per-flip picture survives
+realistic fault rates on real models, end to end, is what the grid below measures — and
+whether QuIP's rescale adds complementary noise shaping on top.
+(Reproduce with `python plot_fault_model.py`, CPU-only.)
 
 ## Pipeline
 
@@ -53,6 +66,13 @@ weight**, so both branches expose an identical payload to the channel.
 
 Models a small banked weight buffer that the whole model streams through — e.g. the
 retention faults of an approximate/gain-cell eDRAM at a chosen bit-error rate (BER).
+
+![fault model: mapping, masks, flicker, damage](results/plots/fault_model.png)
+
+Panel (a) shows the round-robin tile-to-bank mapping, (b) the persistent defect masks
+drawn once per bank, (c) the bursty transient component, and (d) the resulting damage
+on one stored 512×512 matrix — the cyan lines mark the 48 KB period at which the same
+physical defect pattern recurs along the weight stream.
 
 ```
  quantized codes of layer ℓ (1 byte per weight, flattened row-major)
@@ -99,16 +119,23 @@ Properties worth knowing:
 | `baseline`                 | –        | – (fp16)    | –       | –         |
 | `had_clean`                | Hadamard | gauss uint8 | –       | –         |
 | `had_rescale_clean`        | Hadamard | gauss uint8 | ✓       | –         |
-| `had_faulty@B`             | Hadamard | gauss uint8 | –       | BER = B   |
-| `had_rescale_faulty@B`     | Hadamard | gauss uint8 | ✓       | BER = B   |
+| `had_faulty@B`             | Hadamard | gauss uint8 | –       | BER B + flicker |
+| `had_rescale_faulty@B`     | Hadamard | gauss uint8 | ✓       | BER B + flicker |
 | `rtn_clean`                | –        | absmax int8 | –       | –         |
 | `rtn_rescale_clean`        | –        | absmax int8 | ✓       | –         |
-| `rtn_faulty@B`             | –        | absmax int8 | –       | BER = B   |
-| `rtn_rescale_faulty@B`     | –        | absmax int8 | ✓       | BER = B   |
+| `rtn_faulty@B`             | –        | absmax int8 | –       | BER B + flicker |
+| `rtn_rescale_faulty@B`     | –        | absmax int8 | ✓       | BER B + flicker |
 
-with B ∈ {2e-3, 1e-2}. The clean arms are the sanity control (the transform must be
-~lossless when the channel is quiet — it is, within ~0.1 PPL of fp16). Models:
-Llama-3.2-1B/3B, Llama-2-7B/13B.
+Every faulty arm applies **both** channel components together — the persistent
+per-bank masks at the stated BER and the transient flicker at σ = BER/5:
+
+| condition | persistent BER | flicker σ |
+|-----------|----------------|-----------|
+| `@2e-3`   | 2×10⁻³         | 4×10⁻⁴    |
+| `@1e-2`   | 1×10⁻²         | 2×10⁻³    |
+
+The clean arms are the sanity control (the transform must be ~lossless when the channel
+is quiet — it is, within ~0.1 PPL of fp16). Models: Llama-3.2-1B/3B, Llama-2-7B/13B.
 
 ## Results
 
@@ -138,6 +165,7 @@ echo "hf_..." > /path/to/.hf_token
 python run_grid.py --model meta-llama/Llama-3.2-1B   # one model (resumable)
 python run_grid.py                                   # the whole grid
 python report.py                                     # table + CSV + plot (no GPU)
+python plot_fault_model.py                           # fault-model figures (no GPU)
 ```
 
 Results are written incrementally and atomically after every arm; a re-run skips arms
@@ -158,6 +186,7 @@ paths to adjust for your machine.
 | `data_utils.py` | model loading, GPTQ/QuIP-protocol eval sets, sliding-window PPL       |
 | `config.py`     | all knobs                                                             |
 | `report.py`     | table, CSV, PPL-vs-BER plot                                           |
+| `plot_fault_model.py` | CPU-only README figures (fault-model mapping, single-flip spread) |
 
 ## Protocol notes & deviations
 

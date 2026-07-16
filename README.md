@@ -65,7 +65,7 @@ weight**, so both branches expose an identical payload to the channel.
 ## The memory fault model
 
 Models a small banked weight buffer that the whole model streams through — e.g. the
-retention faults of an approximate memory at a chosen bit-error rate (BER).
+faults of an approximate memory at a chosen bit-error rate (BER).
 
 ![fault model: mapping, masks, flicker, damage](results/plots/fault_model.png)
 

@@ -69,9 +69,15 @@ retention faults of an approximate memory at a chosen bit-error rate (BER).
 
 ![fault model: mapping, masks, flicker, damage](results/plots/fault_model.png)
 
-Panel (a) shows the round-robin tile-to-bank mapping, (b) the persistent defect masks
-drawn once per bank, (c) the bursty transient component, and (d) the resulting damage
-on one stored 512×512 matrix — the cyan lines mark the 48 KB period at which the same
+Panel (a): the round-robin tile-to-bank mapping — the whole model streams through the
+same 48 KB, so the defect pattern repeats every 8 tiles. Panel (b): the persistent
+defect masks, drawn once per bank and fixed forever — the same cells corrupt the same
+way on every pass. Panel (c): the transient component — each bar is one 6 KB chunk
+passing through the memory, with a soft-error rate drawn fresh per visit: about half
+the visits draw zero (the gaps), the rest a small burst (a bar at p = 0.002 flips
+≈ 100 of that chunk's 49,152 bits, that one time only); these come and go, while the
+fixed defects (dashed line) always strike. Panel (d): the resulting damage on one
+stored 512×512 matrix — the cyan lines mark the 48 KB period at which the same
 physical defect pattern recurs along the weight stream.
 
 ```
